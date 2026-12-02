@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>주소가 옮겨졌어요 · 윤이세사주</title>
+<link rel="canonical" href="https://yoonise.com/">
+<meta http-equiv="refresh" content="2; url=https://yoonise.com/">
+<meta name="description" content="윤이세사주의 주소가 yoonise.com 으로 옮겨졌습니다. 잠시 뒤 새 주소로 이동합니다.">
+<script>
+(function () {
+  var OLD = '/yoonise-oheng-aroma', NEW = 'https://yoonise.com', FALLBACK = '/';
+  var p = location.pathname;
+  var rest = (p.indexOf(OLD) === 0) ? (p.slice(OLD.length) || '/') : FALLBACK;
+  if (rest.charAt(0) !== '/') rest = '/' + rest;
+  var q = '';
+  try {
+    var sp = new URLSearchParams(location.search || '');
+    sp.delete('v');                       /* 캐시 버스터는 새 주소에서 의미가 없다 */
+    q = sp.toString();
+  } catch (e) { q = ''; }
+  /* 이 기기에 저장된 사주가 있으면 함께 넘긴다 — 새 주소에서 다시 넣지 않게.
+     (결제 열쇠·코드는 넘기지 않는다) */
+  function ls(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function b64url(s){
+    var bin = encodeURIComponent(s).replace(/%([0-9A-F]{2})/g, function(_, h){
+      return String.fromCharCode(parseInt(h, 16));
+    });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  var me = '';
+  ['yoonise.timing.v1', 'yoonise.oheng.last.v1'].forEach(function (k) {
+    if (me) return;
+    var o = null;
+    try { o = JSON.parse(ls(k) || 'null'); } catch (e) { o = null; }
+    if (!o || !o.y || !o.m || !o.d) return;
+    if (!(o.gender === 'M' || o.gender === 'F')) return;
+    var p2 = {
+      v: 1, n: String(o.name || '').slice(0, 12), g: o.gender,
+      c: o.calendar === 'lunar' ? 'lunar' : 'solar',
+      y: +o.y, m: +o.m, d: +o.d, l: o.leap ? 1 : 0,
+      t: o.timeKnown === false ? 0 : 1, h: +(o.hh || 0), i: +(o.mm || 0),
+      r: String(o.region || 'seoul'), s: o.trueSolar ? 1 : 0, x: o.dst ? 1 : 0,
+      z: String(o.ziRule || '23'), a: String(o.savedAt || ''),
+      f: ls('yoonise.timing.firstSaju.v1'), tr: ls('yoonise.timing.trialStart.v1')
+    };
+    try { me = '#me=' + b64url(JSON.stringify(p2)); } catch (e) {}
+  });
+
+  location.replace(NEW + rest + (q ? '?' + q : '') + (me || location.hash || ''));
+})();
+</script>
+</head>
+<body style="margin:0;background:#FAF4E9;color:#1E1D1A;font:16px/1.75 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif">
+  <div style="max-width:520px;margin:0 auto;padding:64px 22px">
+    <p style="font-size:12px;letter-spacing:.14em;color:#8E6A26;font-weight:700;margin:0 0 10px">YOONISE</p>
+    <p style="font-family:Georgia,'바탕',serif;font-size:22px;font-weight:700;margin:0 0 14px;line-height:1.45">주소가 <span style="color:#8E6A26">yoonise.com</span> 으로 옮겨졌어요</p>
+    <p style="margin:0 0 22px;color:#4A443B">잠시 뒤 새 주소로 이동합니다. 바로 열리지 않으면 아래를 눌러 주세요.</p>
+    <p style="margin:0 0 14px"><a href="https://yoonise.com/" style="display:inline-block;background:#1E1D1A;color:#FBF6EC;border:1px solid #C79A4E;border-radius:10px;padding:14px 22px;font-weight:700;text-decoration:none">새 주소로 열기 →</a></p>
+    <p style="margin:0;font-size:12.5px;color:#7C7365">보던 화면 그대로 이어집니다. 이용권과 기록도 그대로예요.</p>
+  </div>
+</body>
+</html>
